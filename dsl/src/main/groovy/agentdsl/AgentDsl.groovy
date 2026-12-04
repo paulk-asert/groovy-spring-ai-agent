@@ -20,6 +20,7 @@ import groovy.transform.stc.ClosureParams
 import groovy.transform.stc.FromString
 import org.springframework.ai.agent.AbstractAgentBuilder
 import org.springframework.ai.agent.Agent
+import org.springframework.ai.agent.AgentListener
 import org.springframework.ai.agent.ExecutionContext
 import org.springframework.ai.agent.Feature
 import org.springframework.ai.agent.ModelExecutionContext
@@ -130,6 +131,8 @@ class GraphAgentSpec<I, O> {
     void description(String description) { customizers << { AbstractAgentBuilder b -> b.description(description) } }
 
     void enable(Feature feature) { customizers << { AbstractAgentBuilder b -> b.enable(feature) } }
+
+    void listener(AgentListener<?> listener) { customizers << { AbstractAgentBuilder b -> b.listener(listener) } }
 
     protected void customize(Closure customizer) { customizers << customizer }
 

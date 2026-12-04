@@ -15,6 +15,9 @@
  */
 
 import org.springframework.ai.agent.Agent
+import org.springframework.ai.agent.AgentListener
+import org.springframework.ai.agent.model.ModelEvent
+import org.springframework.ai.agent.model.ModelEvent.ModelCallCompletedEvent
 import org.springframework.ai.chat.model.ChatModel
 import org.springframework.ai.ollama.OllamaChatModel
 import org.springframework.ai.ollama.api.OllamaApi
@@ -88,12 +91,24 @@ class WhiskyAgents {
         System.getenv('LLMAO_API_KEY') ? llmao() : ollama()
     }
 
+    /** Reports the model that answered, once per model: a gateway can route to a different one than requested. */
+    static AgentListener<ModelEvent> servedModel() {
+        Set<String> seen = []
+        AgentListener.of(ModelEvent) { event ->
+            if (event instanceof ModelCallCompletedEvent) {
+                var model = event.response().metadata.model
+                if (seen.add(model)) println "Served by $model"
+            }
+        }
+    }
+
     static Agent<String, Recommendation> advisor(ChatModel chatModel) {
         modelGraphAgent(chatModel, String, Recommendation) {
             name 'whisky-advisor'
             instructions '''You recommend one whisky from the cellar. Always look up the cellar
                 with the tools before answering; never rely on your own knowledge of whisky.'''
             tools new Cellar()
+            listener servedModel()
 
             start >> toolCallLoop(Recommendation) >> end
         }

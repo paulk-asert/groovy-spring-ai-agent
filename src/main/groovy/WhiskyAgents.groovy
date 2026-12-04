@@ -26,6 +26,8 @@ import org.springframework.ai.openai.OpenAiChatModel
 import org.springframework.ai.openai.OpenAiChatOptions
 import org.springframework.ai.tool.annotation.Tool
 
+import java.time.Duration
+
 import static agentdsl.AgentDsl.modelGraphAgent
 
 // Shared pieces for the examples that use a real model.
@@ -82,7 +84,8 @@ class WhiskyAgents {
     static ChatModel openAiCompatible(String baseUrl, String apiKey, String model, Map<String, Object> extraBody = [:]) {
         OpenAiChatModel.builder()
             .options(OpenAiChatOptions.builder()
-                .baseUrl(baseUrl).apiKey(apiKey).model(model).temperature(0d).extraBody(extraBody).build())
+                .baseUrl(baseUrl).apiKey(apiKey).model(model).temperature(0d).extraBody(extraBody)
+                .timeout(Duration.ofMinutes(5)).build())
             .build()
     }
 
@@ -100,6 +103,11 @@ class WhiskyAgents {
                 if (seen.add(model)) println "Served by $model"
             }
         }
+    }
+
+    /** Every model available: local Ollama, plus llmao when LLMAO_API_KEY is set. */
+    static Map<String, ChatModel> chatModels() {
+        [Ollama: ollama()] + (System.getenv('LLMAO_API_KEY') ? [llmao: llmao()] : [:])
     }
 
     static Agent<String, Recommendation> advisor(ChatModel chatModel) {

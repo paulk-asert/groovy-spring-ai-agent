@@ -39,6 +39,8 @@ Kotlin DSL is getting.
 ./gradlew :run -Pmain=Guardrail       # conditional and transforming edges, @CompileStatic
 ./gradlew :run -Pmain=Approval        # human in the loop, file checkpoints, resume
 ./gradlew :run -Pmain=WhiskyAdvisor   # real model (Ollama or llmao), tools, typed result
+./gradlew :run -Pmain=Streaming       # follow a run's events as they happen
+./gradlew :run -Pmain=Parallel        # every available model asked at once with async/await
 groovy --parameters scripts/hello.groovy
 
 ./gradlew :camel-agent:run            # in another terminal, then:
@@ -89,6 +91,9 @@ on `Node`, which find the graph being built through a thread-local.
 - Records work as structured output and as checkpointed state.
 - `@Grab` works for a single-file script; first resolution took about 30 seconds.
 - Checkpoints written by one agent instance were resumed by another.
+- `agent.run(...)` streams by default. Its `events()` is a `Source`, read with a plain
+  blocking loop; a Groovy `switch` on the event type stands in for Java's record patterns.
+- Groovy's `async`/`await` runs several agents at once with no adapter code.
 
 **Things to know**
 
@@ -122,5 +127,7 @@ It works, with three adjustments:
 **Not tried**
 
 - Spring Boot, the A2A server module (exposing a Spring AI Agent to Camel's producer),
-  sessions, parallel nodes with real branches, streaming.
+  sessions, parallel nodes with real branches.
+- Virtual threads: the examples pin Java 17, where both Spring's `Source` and Groovy's
+  `async` fall back to platform threads.
 - Groovy 5.

@@ -21,7 +21,7 @@ import static agentdsl.AgentDsl.graphAgent
 // model picks a whisky, then a Camel route reached over A2A reports the stock.
 // Start the Camel agent first: ./gradlew :camel-agent:run
 
-def advisor = WhiskyAgents.advisor(WhiskyAgents.ollama())
+def advisor = WhiskyAgents.advisor(WhiskyAgents.chatModel())
 def stock = remoteAgent('http://localhost:8085')
 
 def sommelier = graphAgent(String, String) {

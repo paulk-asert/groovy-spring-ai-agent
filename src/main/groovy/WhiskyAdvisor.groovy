@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 
-// A real model (local Ollama) calling Groovy tools and returning a typed answer.
+// A real model (llmao if LLMAO_API_KEY is set, otherwise local Ollama) calling Groovy tools and returning a typed answer.
 // ./gradlew :run -Pmain=WhiskyAdvisor [-Dmodel=qwen3:8b]
 
-def advisor = WhiskyAgents.advisor(WhiskyAgents.ollama())
+def advisor = WhiskyAgents.advisor(WhiskyAgents.chatModel())
 
 def result = advisor.result('I like fruity whisky with no smoke at all. What should I try?')
 println result.output()

@@ -18,6 +18,7 @@ Kotlin DSL is getting.
 | Groovy | 6.0.1 |
 | Spring AI Agent | 0.8.0 (`org.springframework.experimental.ai`) |
 | Spring AI | 2.1.0 (Spring Framework 7.1, no Spring Boot needed) |
+| Models | Ollama (`spring-ai-ollama`) or llmao (`spring-ai-openai`) |
 | A2A Java SDK | 1.4.0.Final (pulled in by `spring-ai-agent-a2a-client`) |
 | Apache Camel | 4.24.0 (`camel-a2a`, Preview) |
 | Java | 17 for the agent code, 21 for the Camel subproject |
@@ -37,16 +38,19 @@ Kotlin DSL is getting.
 ./gradlew :run -Pmain=DslHello        # the same agent with the DSL
 ./gradlew :run -Pmain=Guardrail       # conditional and transforming edges, @CompileStatic
 ./gradlew :run -Pmain=Approval        # human in the loop, file checkpoints, resume
-./gradlew :run -Pmain=WhiskyAdvisor   # local Ollama model, tools, typed result
+./gradlew :run -Pmain=WhiskyAdvisor   # real model (Ollama or llmao), tools, typed result
 groovy --parameters scripts/hello.groovy
 
 ./gradlew :camel-agent:run            # in another terminal, then:
 ./gradlew :run -Pmain=RemoteCellar    # call the Camel route over A2A
-./gradlew :run -Pmain=Sommelier       # Ollama-backed agent plus the Camel agent in one graph
+./gradlew :run -Pmain=Sommelier       # model-backed agent plus the Camel agent in one graph
 ```
 
 Use `:run`, not `run`: the bare name also starts the Camel agent.
-The Ollama examples default to `qwen3:8b`; override with `-Dmodel=...`.
+The model-backed examples use local Ollama with `qwen3:8b` (override with `-Dmodel=...`).
+If `LLMAO_API_KEY` is set they use [llmao](https://github.com/apache/tooling-llmao), the ASF LLM
+gateway at `llm.apache.org`, instead (default model `qwen3.8-27b`, override with `LLMAO_MODEL`).
+ASF committers can create a key under **My Keys** after signing in there.
 The first four need no model at all, as they use `ScriptedChatModel`.
 
 ## The DSL

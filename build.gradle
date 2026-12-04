@@ -26,6 +26,7 @@ dependencies {
     implementation "org.springframework.experimental.ai:spring-ai-agent:$springAiAgentVersion"
     implementation "org.springframework.experimental.ai:spring-ai-agent-test:$springAiAgentVersion"
     implementation 'org.springframework.ai:spring-ai-ollama'
+    implementation 'org.springframework.ai:spring-ai-openai'
     implementation "org.springframework.experimental.ai:spring-ai-agent-a2a-client:$springAiAgentVersion"
     implementation "org.springframework.experimental.ai:spring-ai-agent-checkpoint:$springAiAgentVersion"
 }

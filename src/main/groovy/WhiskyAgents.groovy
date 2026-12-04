@@ -19,6 +19,8 @@ import org.springframework.ai.chat.model.ChatModel
 import org.springframework.ai.ollama.OllamaChatModel
 import org.springframework.ai.ollama.api.OllamaApi
 import org.springframework.ai.ollama.api.OllamaChatOptions
+import org.springframework.ai.openai.OpenAiChatModel
+import org.springframework.ai.openai.OpenAiChatOptions
 import org.springframework.ai.tool.annotation.Tool
 
 import static agentdsl.AgentDsl.modelGraphAgent
@@ -57,6 +59,29 @@ class WhiskyAgents {
             .ollamaApi(OllamaApi.builder().build())
             .options(OllamaChatOptions.builder().model(System.getProperty('model', 'qwen3:8b')).temperature(0d).build())
             .build()
+    }
+
+    /**
+     * llmao, the ASF LLM gateway, which speaks the OpenAI protocol.
+     * Needs LLMAO_API_KEY; LLMAO_MODEL overrides the model.
+     */
+    static ChatModel llmao() {
+        var env = System.getenv()
+        // Qwen3 reasons by default, which can use up the output budget and return an empty answer
+        openAiCompatible('https://llm.apache.org/v1', env.LLMAO_API_KEY, env.LLMAO_MODEL ?: 'qwen3.8-27b',
+            [chat_template_kwargs: [enable_thinking: false]])
+    }
+
+    static ChatModel openAiCompatible(String baseUrl, String apiKey, String model, Map<String, Object> extraBody = [:]) {
+        OpenAiChatModel.builder()
+            .options(OpenAiChatOptions.builder()
+                .baseUrl(baseUrl).apiKey(apiKey).model(model).temperature(0d).extraBody(extraBody).build())
+            .build()
+    }
+
+    /** llmao when LLMAO_API_KEY is set, otherwise local Ollama. */
+    static ChatModel chatModel() {
+        System.getenv('LLMAO_API_KEY') ? llmao() : ollama()
     }
 
     static Agent<String, Recommendation> advisor(ChatModel chatModel) {

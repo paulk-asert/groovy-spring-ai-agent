@@ -29,6 +29,7 @@ dependencies {
     implementation 'org.springframework.ai:spring-ai-openai'
     implementation "org.springframework.experimental.ai:spring-ai-agent-a2a-client:$springAiAgentVersion"
     implementation "org.springframework.experimental.ai:spring-ai-agent-checkpoint:$springAiAgentVersion"
+    runtimeOnly 'org.slf4j:slf4j-simple:2.0.18'
 }
 
 java {

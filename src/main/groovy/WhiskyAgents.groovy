@@ -55,9 +55,11 @@ class Cellar {
 class WhiskyAgents {
     /** A local Ollama model; override with -Dmodel=... */
     static ChatModel ollama() {
+        var model = System.getProperty('model', 'qwen3:8b')
+        println "Using $model via Ollama"
         OllamaChatModel.builder()
             .ollamaApi(OllamaApi.builder().build())
-            .options(OllamaChatOptions.builder().model(System.getProperty('model', 'qwen3:8b')).temperature(0d).build())
+            .options(OllamaChatOptions.builder().model(model).temperature(0d).build())
             .build()
     }
 
@@ -67,8 +69,10 @@ class WhiskyAgents {
      */
     static ChatModel llmao() {
         var env = System.getenv()
+        var model = env.LLMAO_MODEL ?: 'qwen3.8-27b'
+        println "Using $model via llmao"
         // Qwen3 reasons by default, which can use up the output budget and return an empty answer
-        openAiCompatible('https://llm.apache.org/v1', env.LLMAO_API_KEY, env.LLMAO_MODEL ?: 'qwen3.8-27b',
+        openAiCompatible('https://llm.apache.org/v1', env.LLMAO_API_KEY, model,
             [chat_template_kwargs: [enable_thinking: false]])
     }
 

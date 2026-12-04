@@ -1,0 +1,6 @@
+.gradle/
+build/
+.idea/
+*.iml
+checkpoints/
+card/groovy_spring_ai_agent.png
